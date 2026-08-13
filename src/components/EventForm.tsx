@@ -1,6 +1,7 @@
 "use client";
 
 import { EventFormState } from "@/lib/eventForm";
+import type { ReactNode } from "react";
 import { computeTotal, formatRs } from "@/lib/eventForm";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -47,7 +48,7 @@ function SectionCard({
 }: {
   title: string;
   description?: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <section className="rounded-lg border border-border bg-card p-4 shadow-sm">
@@ -61,6 +62,86 @@ function SectionCard({
     </section>
   );
 }
+
+type EditableKey = keyof EventFormState;
+
+const wordingGroups: Array<{
+  title: string;
+  fields: Array<{ key: EditableKey; label: string; multiline?: boolean }>;
+}> = [
+  {
+    title: "College header and footer",
+    fields: [
+      { key: "collegeName", label: "College Name" },
+      { key: "collegeAutonomousLine", label: "Autonomous Institution Line" },
+      { key: "collegeAffiliationLine1", label: "Affiliation Line 1", multiline: true },
+      { key: "collegeAffiliationLine2", label: "Affiliation Line 2", multiline: true },
+      { key: "collegeAffiliationLine3", label: "Affiliation Line 3", multiline: true },
+      { key: "collegeAddress", label: "College Address" },
+      { key: "footerDocumentNumber", label: "Footer - Document Number" },
+      { key: "footerRevisionNumber", label: "Footer - Revision Number" },
+      { key: "footerEffectiveDate", label: "Footer - Effective Date" },
+    ],
+  },
+  {
+    title: "Memo wording and table labels",
+    fields: [
+      { key: "departmentPrefix", label: "Department Prefix" },
+      { key: "submissionDateLabel", label: "Submission Date Label" },
+      { key: "memoApprovalHeading", label: "Approval Heading" },
+      { key: "memoBodyTemplate", label: "Memo Paragraph", multiline: true },
+      { key: "eventDateLabel", label: "Event Date Label" },
+      { key: "eventTimeLabel", label: "Event Time Label" },
+      { key: "eventVenueLabel", label: "Venue Label" },
+      { key: "resourcePersonLabel", label: "Resource Person Label" },
+      { key: "mobileLabel", label: "Mobile Label" },
+      { key: "emailLabel", label: "Email Label" },
+      { key: "budgetHeading", label: "Budget Heading" },
+      { key: "serialNumberHeading", label: "Serial Number Heading" },
+      { key: "descriptionHeading", label: "Description Heading" },
+      { key: "quantityHeading", label: "Quantity Heading" },
+      { key: "amountHeading", label: "Amount Heading" },
+      { key: "mementoSerialNumber", label: "Memento Serial Number" },
+      { key: "honorariumSerialNumber", label: "Honorarium Serial Number" },
+      { key: "refreshmentSerialNumber", label: "Refreshment Serial Number" },
+      { key: "miscellaneousSerialNumber", label: "Miscellaneous Serial Number" },
+      { key: "mementoDescription", label: "Memento Row Description" },
+      { key: "honorariumDescription", label: "Honorarium Row Description" },
+      { key: "refreshmentDescription", label: "Refreshment Row Description" },
+      { key: "facultyStudentDescription", label: "Faculty / Student Description" },
+      { key: "chiefGuestDescription", label: "Chief Guest Description" },
+      { key: "facultyStudentQuantityTemplate", label: "Faculty / Student Quantity Text" },
+      { key: "chiefGuestQuantityTemplate", label: "Chief Guest Quantity Text" },
+      { key: "miscellaneousDescription", label: "Miscellaneous Row Description" },
+      { key: "totalLabel", label: "Total Label" },
+      { key: "eventCoordinatorLabel", label: "Event Coordinator Label" },
+      { key: "hodLabel", label: "HoD Label" },
+      { key: "directorIqacLabel", label: "Director IQAC Label" },
+      { key: "principalLabel", label: "Principal Label" },
+      { key: "signatureCaption", label: "Signature Caption" },
+    ],
+  },
+  {
+    title: "Circular and invitation wording",
+    fields: [
+      { key: "circularHeading", label: "Circular Heading" },
+      { key: "circularBodyTemplate", label: "Circular Paragraph", multiline: true },
+      { key: "objectiveLabel", label: "Objective Label" },
+      { key: "outcomeLabel", label: "Outcome Label" },
+      { key: "circularSignatureCaption", label: "Circular Signature Caption" },
+      { key: "invitationHeading", label: "Invitation Heading" },
+      { key: "invitationBodyTemplate", label: "Invitation Paragraph", multiline: true },
+      { key: "prayerLabel", label: "Prayer Label" },
+      { key: "welcomeAddressLabel", label: "Welcome Address Label" },
+      { key: "presidentialAddressLabel", label: "Presidential Address Label" },
+      { key: "felicitationsLabel", label: "Felicitations Label" },
+      { key: "programCoordinatorLabel", label: "Program Coordinator Label" },
+      { key: "coordinatorAffiliationTemplate", label: "Coordinator Affiliation Line", multiline: true },
+      { key: "voteOfThanksLabel", label: "Vote of Thanks Label" },
+      { key: "nationalAnthemLabel", label: "National Anthem Label" },
+    ],
+  },
+];
 
 export function EventForm({ state, onChange, onReset }: EventFormProps) {
   const total = computeTotal(state);
@@ -116,7 +197,7 @@ export function EventForm({ state, onChange, onReset }: EventFormProps) {
           {/* Event Details */}
           <SectionCard
             title="2. Event Details"
-            description="When and where the event takes place."
+            description="When and where the event takes place. Empty fields print as dashes."
           >
             <div className="grid grid-cols-2 gap-3">
               <Field
@@ -136,7 +217,7 @@ export function EventForm({ state, onChange, onReset }: EventFormProps) {
               label="Event Venue"
               value={state.eventVenue}
               onChange={(v) => onChange({ eventVenue: v })}
-              placeholder="e.g. Seminar Hall, ECE Department"
+              placeholder="Enter the event venue"
             />
           </SectionCard>
 
@@ -360,7 +441,7 @@ export function EventForm({ state, onChange, onReset }: EventFormProps) {
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-medium text-foreground/80">
-                Presidential Address (editable, prefilled from source)
+                Presidential Address
               </Label>
               <Textarea
                 value={state.presidentialAddress}
@@ -371,7 +452,7 @@ export function EventForm({ state, onChange, onReset }: EventFormProps) {
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-medium text-foreground/80">
-                Félicitations — Person 1 (editable, prefilled from source)
+                Felicitations - Person 1
               </Label>
               <Textarea
                 value={state.felicitation1}
@@ -382,7 +463,7 @@ export function EventForm({ state, onChange, onReset }: EventFormProps) {
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-medium text-foreground/80">
-                Félicitations — Person 2 (editable, prefilled from source)
+                Felicitations - Person 2
               </Label>
               <Textarea
                 value={state.felicitation2}
@@ -411,6 +492,42 @@ export function EventForm({ state, onChange, onReset }: EventFormProps) {
               onChange={(v) => onChange({ voteOfThanksName: v })}
               placeholder="Vote of thanks by"
             />
+          </SectionCard>
+
+          <SectionCard
+            title="8. Edit PDF Wording"
+            description="Every fixed text line in the PDF is editable here. Event information remains in sections 1-7."
+          >
+            <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-950">
+              Paragraph templates support tokens such as {"{{department}}"}, {"{{event}}"}, {"{{eventType}}"}, {"{{date}}"}, {"{{time}}"}, and {"{{designation}}"}.
+            </p>
+            {wordingGroups.map((group) => (
+              <details key={group.title} className="wording-group rounded-md border border-border bg-background" open={group.title === "College header and footer"}>
+                <summary className="cursor-pointer select-none px-3 py-2.5 text-xs font-semibold text-foreground">
+                  {group.title}
+                </summary>
+                <div className="grid gap-3 border-t border-border p-3">
+                  {group.fields.map((field) => field.multiline ? (
+                    <div className="space-y-1.5" key={field.key}>
+                      <Label className="text-xs font-medium text-foreground/80">{field.label}</Label>
+                      <Textarea
+                        value={state[field.key]}
+                        onChange={(e) => onChange({ [field.key]: e.target.value })}
+                        rows={3}
+                        className="text-sm"
+                      />
+                    </div>
+                  ) : (
+                    <Field
+                      key={field.key}
+                      label={field.label}
+                      value={state[field.key]}
+                      onChange={(value) => onChange({ [field.key]: value })}
+                    />
+                  ))}
+                </div>
+              </details>
+            ))}
           </SectionCard>
 
           <div className="h-4" />

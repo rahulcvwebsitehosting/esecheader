@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
+import { displayValue, EventFormState } from "@/lib/eventForm";
 
 /**
  * College header — replicates the header2.xml from the source docx.
  * Layout: [college logo LEFT] [centered text block] [NAAC + IIC logos RIGHT]
  */
-export function CollegeHeader() {
+export function CollegeHeader({ state }: { state: EventFormState }) {
   return (
     <div className="docx-header">
       {/* Top row: left logo | center text | right logos */}
@@ -22,16 +23,16 @@ export function CollegeHeader() {
         </div>
 
         <div className="docx-header-text">
-          <div className="docx-college-name">ERODE SENGUNTHAR ENGINEERING COLLEGE</div>
-          <div className="docx-college-sub">(An Autonomous Institution)</div>
+          <div className="docx-college-name">{displayValue(state.collegeName)}</div>
+          <div className="docx-college-sub">{displayValue(state.collegeAutonomousLine)}</div>
           <div className="docx-affiliation">
-            Approved by AICTE, New Delhi, Permanently Affiliated to Anna University- Chennai,
+            {displayValue(state.collegeAffiliationLine1)}
             <br />
-            Accredited by National Board of Accreditation (NBA), New Delhi &amp;
+            {displayValue(state.collegeAffiliationLine2)}
             <br />
-            National Assessment and Accreditation Council (NAAC), Bangalore with &lsquo;A&rsquo; Grade
+            {displayValue(state.collegeAffiliationLine3)}
           </div>
-          <div className="docx-address">PERUNDURAI -638 057, TAMILNADU, INDIA.</div>
+          <div className="docx-address">{displayValue(state.collegeAddress)}</div>
         </div>
 
         <div className="docx-header-logo-right">
@@ -59,12 +60,12 @@ export function CollegeHeader() {
  * Footer that sits at the bottom of every A4 page.
  * Replicates footer2.xml content exactly.
  */
-export function PageFooter() {
+export function PageFooter({ state }: { state: EventFormState }) {
   return (
     <div className="docx-footer">
-      <span>Doc No.: ESEC/IQAC/37</span>
-      <span>Revision No.: 02</span>
-      <span>Effective Date:30-07-2026</span>
+      <span>{displayValue(state.footerDocumentNumber)}</span>
+      <span>{displayValue(state.footerRevisionNumber)}</span>
+      <span>{displayValue(state.footerEffectiveDate)}</span>
     </div>
   );
 }

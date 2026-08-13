@@ -1,63 +1,37 @@
 "use client";
 
-import { EventFormState } from "@/lib/eventForm";
+import { displayValue, EventFormState } from "@/lib/eventForm";
 import { A4Page } from "./A4Page";
+import { EditableTemplateText } from "./EditableTemplateText";
 
-/**
- * CircularPage — Page 2: Circular for the event.
- */
 export function CircularPage({ s }: { s: EventFormState }) {
   return (
-    <A4Page>
-      <div className="docx-centered-bold" style={{ marginBottom: "4mm" }}>
-        CIRCULAR
-      </div>
-
-      {/* Department line — left aligned, date right aligned */}
+    <A4Page state={s}>
+      <div className="docx-centered-bold" style={{ marginBottom: "4mm" }}>{displayValue(s.circularHeading)}</div>
       <div className="docx-dept-line">
-        <span>DEPARTMENT OF {s.departmentName || "______"}</span>
-        <span>Date: {s.circularDate || " "}</span>
+        <span>{displayValue(s.departmentPrefix)} {displayValue(s.departmentName)}</span>
+        <span>{displayValue(s.submissionDateLabel)} {displayValue(s.circularDate)}</span>
       </div>
-
       <p className="docx-justified" style={{ marginTop: "3mm" }}>
-        The Department of <b>{s.departmentName || "______"}</b> is organizing an
-        orientation programme titled <b>{s.eventProgramName || "[Event/Program Name]"}</b> for
-        faculty members and students. All interested faculty members and students are cordially
-        invited to participate in this session
+        <EditableTemplateText template={s.circularBodyTemplate} values={{
+          department: s.departmentName,
+          eventType: s.eventType,
+          event: s.eventProgramName,
+        }} />
       </p>
-
       <div className="docx-plain-list" style={{ marginTop: "3mm" }}>
-        <p className="docx-line">Date: {s.eventDate || " "}</p>
-        <p className="docx-line">Time: {s.eventTime || " "}</p>
-        <p className="docx-line">Venue: {s.eventVenue || " "}</p>
-        <p className="docx-line">Resource Person Details : {s.resourcePersonName || " "}</p>
+        <p className="docx-line">{displayValue(s.eventDateLabel)} {displayValue(s.eventDate)}</p>
+        <p className="docx-line">{displayValue(s.eventTimeLabel)} {displayValue(s.eventTime)}</p>
+        <p className="docx-line">{displayValue(s.eventVenueLabel)} {displayValue(s.eventVenue)}</p>
+        <p className="docx-line">{displayValue(s.resourcePersonLabel)} {displayValue(s.resourcePersonName)}</p>
       </div>
-
-      <p className="docx-justified" style={{ marginTop: "3mm" }}>
-        <b>Objective</b> : {s.objective || " "}
-      </p>
-
-      <p className="docx-justified" style={{ marginTop: "3mm" }}>
-        <b>Outcome</b> : {s.outcome || " "}
-      </p>
-
-      {/* Signature grid: 2 columns */}
-      <div
-        className="docx-signature-grid docx-signature-grid-2"
-        style={{ marginTop: "14mm" }}
-      >
-        <div>
-          <b>Event-Coordinator</b>
-          {s.eventCoordinatorName && <div className="sig-name">{s.eventCoordinatorName}</div>}
-        </div>
-        <div>
-          <b>HoD / {s.departmentName || "______"}</b>
-          {s.hodName && <div className="sig-name">{s.hodName}</div>}
-        </div>
+      <p className="docx-justified" style={{ marginTop: "3mm" }}><b>{displayValue(s.objectiveLabel)}</b> : {displayValue(s.objective)}</p>
+      <p className="docx-justified" style={{ marginTop: "3mm" }}><b>{displayValue(s.outcomeLabel)}</b> : {displayValue(s.outcome)}</p>
+      <div className="docx-signature-grid docx-signature-grid-2" style={{ marginTop: "14mm" }}>
+        <div><b>{displayValue(s.eventCoordinatorLabel)}</b><div className="sig-name">{displayValue(s.eventCoordinatorName)}</div></div>
+        <div><b>{displayValue(s.hodLabel)} / {displayValue(s.departmentName)}</b><div className="sig-name">{displayValue(s.hodName)}</div></div>
       </div>
-      <div className="docx-signature-caption docx-signature-grid-2-caption">
-        (Name with Designation)&nbsp;&nbsp;&nbsp;(Sign with Seal)
-      </div>
+      <div className="docx-signature-caption docx-signature-grid-2-caption">{displayValue(s.circularSignatureCaption)}</div>
     </A4Page>
   );
 }

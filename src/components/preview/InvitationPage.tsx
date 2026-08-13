@@ -1,68 +1,35 @@
 "use client";
 
-import { EventFormState } from "@/lib/eventForm";
+import { displayValue, EventFormState, interpolateTemplate } from "@/lib/eventForm";
 import { A4Page } from "./A4Page";
+import { EditableTemplateText } from "./EditableTemplateText";
 
-/**
- * InvitationPage — Page 3: formal invitation.
- */
 export function InvitationPage({ s }: { s: EventFormState }) {
   return (
-    <A4Page>
-      <div className="docx-centered-bold" style={{ marginBottom: "4mm" }}>
-        INVITATION
-      </div>
-
-      <div className="docx-dept-line">
-        <span>DEPARTMENT OF {s.departmentName || "______"}</span>
-        <span>&nbsp;</span>
-      </div>
-
+    <A4Page state={s}>
+      <div className="docx-centered-bold" style={{ marginBottom: "4mm" }}>{displayValue(s.invitationHeading)}</div>
+      <div className="docx-dept-line"><span>{displayValue(s.departmentPrefix)} {displayValue(s.departmentName)}</span><span>&nbsp;</span></div>
       <p className="docx-justified" style={{ marginTop: "5mm" }}>
-        Cordially invite you to the <b>{s.eventType || "orientation programme"}</b> titled{" "}
-        <b>{s.eventProgramName || "[Event/Program Name]"}</b> on{" "}
-        <b>{s.invitationDate || "[Date]"}</b> at <b>{s.invitationTime || "[Time]"}</b>
+        <EditableTemplateText template={s.invitationBodyTemplate} values={{
+          eventType: s.eventType, event: s.eventProgramName,
+          date: s.invitationDate, time: s.invitationTime,
+        }} />
       </p>
-
       <div className="docx-invitation-list" style={{ marginTop: "5mm" }}>
-        <div className="docx-invite-row">
-          <span className="docx-invite-label">Prayer</span>
-          <span>: {s.prayerName || " "}</span>
-        </div>
-        <div className="docx-invite-row">
-          <span className="docx-invite-label">Welcome Address</span>
-          <span>: {s.welcomeName || " "}</span>
-        </div>
-        <div className="docx-invite-row">
-          <span className="docx-invite-label">Presidential Address</span>
-          <span>: {s.presidentialAddress || " "}</span>
-        </div>
+        <div className="docx-invite-row"><span className="docx-invite-label">{displayValue(s.prayerLabel)}</span><span>: {displayValue(s.prayerName)}</span></div>
+        <div className="docx-invite-row"><span className="docx-invite-label">{displayValue(s.welcomeAddressLabel)}</span><span>: {displayValue(s.welcomeName)}</span></div>
+        <div className="docx-invite-row"><span className="docx-invite-label">{displayValue(s.presidentialAddressLabel)}</span><span>: {displayValue(s.presidentialAddress)}</span></div>
         <div className="docx-invite-row docx-invite-row-multiline">
-          <span className="docx-invite-label">Félicitations</span>
-          <span>
-            : {s.felicitation1 || " "}
-            <br />
-            &nbsp;&nbsp;&nbsp;{s.felicitation2 || " "}
-          </span>
+          <span className="docx-invite-label">{displayValue(s.felicitationsLabel)}</span>
+          <span>: {displayValue(s.felicitation1)}<br />&nbsp;&nbsp;&nbsp;{displayValue(s.felicitation2)}</span>
         </div>
         <div className="docx-invite-row">
-          <span className="docx-invite-label">Program Coordinator</span>
-          <span>
-            : {s.programCoordinatorName || " "}
-            <br />
-            &nbsp;&nbsp;&nbsp;{s.programCoordinatorDesignation || " "}, Department of{" "}
-            {s.departmentName || "____"}, Erode Sengunthar Engineering College
-          </span>
+          <span className="docx-invite-label">{displayValue(s.programCoordinatorLabel)}</span>
+          <span>: {displayValue(s.programCoordinatorName)}<br />&nbsp;&nbsp;&nbsp;{interpolateTemplate(s.coordinatorAffiliationTemplate, { designation: s.programCoordinatorDesignation, department: s.departmentName })}</span>
         </div>
-        <div className="docx-invite-row">
-          <span className="docx-invite-label">Vote of Thanks</span>
-          <span>: {s.voteOfThanksName || " "}</span>
-        </div>
+        <div className="docx-invite-row"><span className="docx-invite-label">{displayValue(s.voteOfThanksLabel)}</span><span>: {displayValue(s.voteOfThanksName)}</span></div>
       </div>
-
-      <p className="docx-bold-centered" style={{ marginTop: "8mm" }}>
-        National Anthem
-      </p>
+      <p className="docx-bold-centered" style={{ marginTop: "8mm" }}>{displayValue(s.nationalAnthemLabel)}</p>
     </A4Page>
   );
 }

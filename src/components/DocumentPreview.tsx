@@ -1,57 +1,57 @@
 "use client";
 
 import { EventFormState } from "@/lib/eventForm";
-import { MemoPage } from "./preview/MemoPage";
+import { Printer } from "lucide-react";
+import { CSSProperties, useEffect, useRef, useState } from "react";
 import { CircularPage } from "./preview/CircularPage";
 import { InvitationPage } from "./preview/InvitationPage";
+import { MemoPage } from "./preview/MemoPage";
 
 interface DocumentPreviewProps {
   state: EventFormState;
 }
 
 export function DocumentPreview({ state }: DocumentPreviewProps) {
-  const handlePrint = () => {
-    window.print();
-  };
+  const previewAreaRef = useRef<HTMLDivElement>(null);
+  const [previewScale, setPreviewScale] = useState(1);
+
+  useEffect(() => {
+    const previewArea = previewAreaRef.current;
+    if (!previewArea) return;
+    const updateScale = () => {
+      // 210mm at the browser's standard 96dpi is about 794px.
+      const availableWidth = Math.max(previewArea.clientWidth - 24, 280);
+      setPreviewScale(Math.min(1, availableWidth / 794));
+    };
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(previewArea);
+    updateScale();
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className="flex h-full flex-col">
-      {/* Toolbar */}
-      <div className="preview-toolbar flex items-center justify-between border-b border-border bg-muted/30 px-4 py-3 print:hidden">
-        <div>
-          <h2 className="text-sm font-semibold tracking-tight text-foreground">
-            Live A4 Preview
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            Times New Roman 12pt · A4 (210×297mm) · print-ready
-          </p>
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="preview-toolbar flex shrink-0 items-center justify-between gap-3 border-b border-border bg-muted/30 px-3 py-3 print:hidden sm:px-4">
+        <div className="min-w-0">
+          <h2 className="text-sm font-semibold tracking-tight text-foreground">Live A4 Preview</h2>
+          <p className="truncate text-xs text-muted-foreground">Times New Roman 12pt - A4 (210 x 297mm) - print-ready</p>
         </div>
         <button
-          onClick={handlePrint}
-          className="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          type="button"
+          onClick={() => window.print()}
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polyline points="6 9 6 2 18 2 18 9" />
-            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-            <rect x="6" y="14" width="12" height="8" />
-          </svg>
-          Print / Save as PDF
+          <Printer aria-hidden="true" size={15} />
+          <span className="hidden sm:inline">Print / Save as PDF</span>
+          <span className="sm:hidden">Print</span>
         </button>
       </div>
 
-      {/* Scrollable preview area */}
-      <div className="docx-preview-scroll flex-1 overflow-auto bg-muted/40 print:overflow-visible print:bg-white">
-        <div className="docx-pages-wrapper print-root">
+      <div ref={previewAreaRef} className="docx-preview-scroll min-h-0 flex-1 overflow-auto bg-muted/40 print:overflow-visible print:bg-white">
+        <div
+          className="docx-pages-wrapper print-root"
+          style={{ "--preview-scale": previewScale } as CSSProperties}
+        >
           <MemoPage s={state} />
           <CircularPage s={state} />
           <InvitationPage s={state} />
