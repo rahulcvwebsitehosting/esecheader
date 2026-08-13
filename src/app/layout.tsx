@@ -19,9 +19,9 @@ export const metadata: Metadata = {
   keywords: ["ESEC", "Event Proposal", "Document Generator", "A4 Preview", "Next.js"],
   authors: [{ name: "ESEC IQAC" }],
   icons: {
-    icon: [{ url: "/college/logo-small.jpeg", type: "image/jpeg" }],
-    shortcut: "/college/logo-small.jpeg",
-    apple: "/college/logo-small.jpeg",
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    shortcut: "/favicon.svg",
+    apple: "/favicon.svg",
   },
 };
 

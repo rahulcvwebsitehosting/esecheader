@@ -20,20 +20,25 @@ type PdfWindow = Window & {
   } };
 };
 
-const loadScript = (src: string, globalReady: () => boolean) => new Promise<void>((resolve, reject) => {
-  if (globalReady()) return resolve();
-  const existing = document.querySelector<HTMLScriptElement>(`script[src="${src}"]`);
-  if (existing) {
-    existing.addEventListener("load", () => resolve(), { once: true });
-    existing.addEventListener("error", () => reject(new Error(`Could not load ${src}`)), { once: true });
-    return;
-  }
-  const script = document.createElement("script");
-  script.src = src;
-  script.onload = () => resolve();
-  script.onerror = () => reject(new Error(`Could not load ${src}`));
-  document.head.appendChild(script);
-});
+const scriptPromises = new Map<string, Promise<void>>();
+
+const loadScript = (src: string, ready: () => boolean) => {
+  if (ready()) return Promise.resolve();
+  const pending = scriptPromises.get(src);
+  if (pending) return pending;
+  const promise = new Promise<void>((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = () => ready() ? resolve() : reject(new Error(`${src} did not initialize`));
+    script.onerror = () => reject(new Error(`${src} failed to load`));
+    document.head.appendChild(script);
+  }).catch(error => {
+    scriptPromises.delete(src);
+    throw error;
+  });
+  scriptPromises.set(src, promise);
+  return promise;
+};
 
 export function DocumentPreview({ state }: DocumentPreviewProps) {
   const previewAreaRef = useRef<HTMLDivElement>(null);
@@ -54,30 +59,46 @@ export function DocumentPreview({ state }: DocumentPreviewProps) {
       ]);
       const html2canvas = pdfWindow.html2canvas;
       const JsPdf = pdfWindow.jspdf?.jsPDF;
-      if (!html2canvas || !JsPdf) throw new Error("PDF libraries did not initialize");
+      if (!html2canvas || !JsPdf) throw new Error("PDF libraries are unavailable");
 
+      wrapper.classList.add("pdf-exporting");
       wrapper.style.zoom = "1";
       await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-
       const pages = Array.from(wrapper.querySelectorAll<HTMLElement>(".a4-page"));
       const pdf = new JsPdf({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
-
       for (let index = 0; index < pages.length; index += 1) {
-        const canvas = await html2canvas(pages[index], {
-          backgroundColor: "#ffffff",
-          scale: 2,
-          useCORS: true,
-          logging: false,
-        });
+        const exportHost = document.createElement("div");
+        exportHost.className = "pdf-export-host";
+        const exportPage = pages[index].cloneNode(true) as HTMLElement;
+        exportHost.appendChild(exportPage);
+        document.body.appendChild(exportHost);
+        const canvas = await html2canvas(exportPage, {
+          backgroundColor: "#ffffff", scale: 1.5, useCORS: true, logging: false,
+          onclone: (clonedDocument: Document) => {
+            const exportStyles = clonedDocument.createElement("style");
+            exportStyles.textContent = `
+              html, body { background: #fff !important; color: #000 !important; }
+              .a4-page, .a4-page * {
+                color: #000 !important;
+                border-color: #000 !important;
+                outline-color: #000 !important;
+                text-decoration-color: #000 !important;
+                box-shadow: none !important;
+              }
+              .a4-page, .docx-budget-table th { background: #fff !important; }
+            `;
+            clonedDocument.head.appendChild(exportStyles);
+          },
+        }).finally(() => exportHost.remove());
         if (index > 0) pdf.addPage("a4", "portrait");
-        pdf.addImage(canvas.toDataURL("image/jpeg", 0.96), "JPEG", 0, 0, 210, 297, undefined, "FAST");
+        pdf.addImage(canvas.toDataURL("image/jpeg", 0.94), "JPEG", 0, 0, 210, 297, undefined, "FAST");
       }
-
       pdf.save("ESEC-event-proposal.pdf");
     } catch (error) {
       console.error("PDF download failed", error);
       window.alert("The PDF could not be generated. Please try again.");
     } finally {
+      wrapper.classList.remove("pdf-exporting");
       wrapper.style.zoom = previousZoom;
       setIsDownloading(false);
     }

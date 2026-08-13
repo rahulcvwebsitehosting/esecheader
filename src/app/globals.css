@@ -170,6 +170,39 @@
   flex: 1 1 auto;
 }
 
+/* html2canvas cannot parse modern lab()/oklch() colors inherited from the app
+   theme. Force the document subtree to its intended black-and-white palette
+   only while creating a downloadable PDF. */
+.pdf-exporting,
+.pdf-exporting * {
+  color: #000 !important;
+  border-color: #000 !important;
+  outline-color: #000 !important;
+  text-decoration-color: #000 !important;
+}
+
+.pdf-exporting .a4-page,
+.pdf-exporting .docx-budget-table th {
+  background-color: #fff !important;
+}
+
+.pdf-export-host {
+  position: fixed;
+  top: 0;
+  left: -300mm;
+  width: 210mm;
+  height: 297mm;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  z-index: -1;
+}
+
+.pdf-export-host .a4-page {
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
 /* ---- College Header ---- */
 .docx-header {
   margin-bottom: 4mm;
