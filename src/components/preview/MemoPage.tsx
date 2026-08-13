@@ -27,7 +27,7 @@ export function MemoPage({ s }: { s: EventFormState }) {
       <p className="docx-bold-centered">Submitted to the Principal for Approval</p>
 
       <p className="docx-justified">
-        The Department of <b>{s.departmentName || "[Department Name]"}</b> proposes to host{" "}
+        The Department of <b>{s.departmentName || "______"}</b> proposes to host{" "}
         <b>{s.eventProgramName || "[Event/Program Name]"}</b> for faculty members and students. The
         detailed budget proposal for the scheduled event is attached herewith for your kind
         consideration and approval.
@@ -123,7 +123,7 @@ export function MemoPage({ s }: { s: EventFormState }) {
           {s.eventCoordinatorName && <div className="sig-name">{s.eventCoordinatorName}</div>}
         </div>
         <div>
-          <b>HoD/{s.departmentName || "ECE"}</b>
+          <b>HoD/{s.departmentName || "______"}</b>
           {s.hodName && <div className="sig-name">{s.hodName}</div>}
         </div>
         <div>

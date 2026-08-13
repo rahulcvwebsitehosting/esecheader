@@ -20,7 +20,7 @@ export function CircularPage({ s }: { s: EventFormState }) {
       </div>
 
       <p className="docx-justified" style={{ marginTop: "3mm" }}>
-        The Department of <b>{s.departmentName || "[Department Name]"}</b> is organizing an
+        The Department of <b>{s.departmentName || "______"}</b> is organizing an
         orientation programme titled <b>{s.eventProgramName || "[Event/Program Name]"}</b> for
         faculty members and students. All interested faculty members and students are cordially
         invited to participate in this session
@@ -51,7 +51,7 @@ export function CircularPage({ s }: { s: EventFormState }) {
           {s.eventCoordinatorName && <div className="sig-name">{s.eventCoordinatorName}</div>}
         </div>
         <div>
-          <b>HoD / {s.departmentName || "ECE"}</b>
+          <b>HoD / {s.departmentName || "______"}</b>
           {s.hodName && <div className="sig-name">{s.hodName}</div>}
         </div>
       </div>

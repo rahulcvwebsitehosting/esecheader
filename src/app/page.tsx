@@ -36,12 +36,12 @@ export default function Home() {
       {/* Split screen: form | preview */}
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {/* Left: form panel */}
-        <div className="form-panel h-1/2 w-full border-b border-border md:h-full md:w-[42%] md:border-b-0 md:border-r print:hidden">
+        <div className="form-panel min-h-0 h-1/2 w-full border-b border-border md:h-full md:w-[42%] md:border-b-0 md:border-r print:hidden">
           <EventFormComponent state={state} onChange={onChange} onReset={onReset} />
         </div>
 
         {/* Right: A4 preview */}
-        <div className="preview-panel h-1/2 w-full md:h-full md:w-[58%]">
+        <div className="preview-panel min-h-0 h-1/2 w-full md:h-full md:w-[58%]">
           <DocumentPreview state={state} />
         </div>
       </div>

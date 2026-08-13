@@ -40,3 +40,24 @@ Stage Summary:
   - `src/components/preview/InvitationPage.tsx`
   - Updated `src/app/page.tsx`, `src/app/globals.css`, `src/app/layout.tsx`
   - College logos in `public/college/`
+
+---
+Task ID: 2
+Agent: Super Z (main)
+Task: (1) Change the default Department Name from "ECE" to dashes that disappear when the user types. (2) Fix the form details section so it can scroll.
+
+Work Log:
+- Changed `defaultFormState.departmentName` from `"ECE"` to `""` (empty) in `src/lib/eventForm.ts`.
+- Updated the Department Name field placeholder from `"e.g. ECE"` to `"--------"` in `src/components/EventForm.tsx`.
+- Updated all preview fallbacks for `departmentName` to show `"______"` (underscores, matching the source document's fill-in-the-blank style) instead of `"ECE"` or `"[Department Name]"` — in MemoPage (dept line, body paragraph, HoD signature label), CircularPage (dept line, body paragraph, HoD signature label).
+- Diagnosed scroll issue: shadcn `ScrollArea` (Radix primitive) was not scrolling because the flex parent chain lacked `min-h-0`, causing the content to push the panel height instead of scrolling within it.
+- Replaced `<ScrollArea className="flex-1">` with a plain `<div className="min-h-0 flex-1 overflow-y-auto">` in `EventForm.tsx` — more robust and doesn't depend on Radix's height-constraint quirks.
+- Added `min-h-0` to the form root container, the form-panel div, and the preview-panel div in `page.tsx` so the flex height constraint propagates down to the scrollable body.
+- Added `shrink-0` to the form header so only the body scrolls (header stays pinned).
+- Verified via agent-browser: Department field is empty with `--------` placeholder; preview shows `DEPARTMENT OF ______`; typing "CSE" replaces the dashes live; form body now scrolls (clientHeight 468, scrollHeight 2763, scrollable=true); scrolled to bottom and confirmed "7. Invitation Section" is reachable.
+- VLM confirmed both fixes visually.
+- `bun run lint` clean.
+
+Stage Summary:
+- Department Name default is now empty with dashes placeholder; preview shows underscores when empty.
+- Form details section now scrolls properly within its panel — all 7 sections reachable.

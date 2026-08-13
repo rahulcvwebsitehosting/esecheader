@@ -5,7 +5,6 @@ import { computeTotal, formatRs } from "@/lib/eventForm";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface EventFormProps {
   state: EventFormState;
@@ -67,9 +66,9 @@ export function EventForm({ state, onChange, onReset }: EventFormProps) {
   const total = computeTotal(state);
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full min-h-0 flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-border bg-muted/30 px-4 py-3">
+      <div className="flex shrink-0 items-center justify-between border-b border-border bg-muted/30 px-4 py-3">
         <div>
           <h2 className="text-sm font-semibold tracking-tight text-foreground">
             Event Proposal Form
@@ -87,7 +86,7 @@ export function EventForm({ state, onChange, onReset }: EventFormProps) {
       </div>
 
       {/* Scrollable form body */}
-      <ScrollArea className="flex-1">
+      <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="space-y-4 p-4">
           {/* General Details */}
           <SectionCard
@@ -98,7 +97,7 @@ export function EventForm({ state, onChange, onReset }: EventFormProps) {
               label="Department Name"
               value={state.departmentName}
               onChange={(v) => onChange({ departmentName: v })}
-              placeholder="e.g. ECE"
+              placeholder="--------"
             />
             <Field
               label="Date of Submission"
@@ -416,7 +415,7 @@ export function EventForm({ state, onChange, onReset }: EventFormProps) {
 
           <div className="h-4" />
         </div>
-      </ScrollArea>
+      </div>
     </div>
   );
 }

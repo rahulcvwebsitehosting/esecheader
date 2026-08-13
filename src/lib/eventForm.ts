@@ -52,7 +52,7 @@ export interface EventFormState {
 
 export const defaultFormState: EventFormState = {
   // General Details
-  departmentName: "ECE",
+  departmentName: "",
   dateOfSubmission: "30-07-2026",
   eventProgramName: "AI for Engineering Education",
 
