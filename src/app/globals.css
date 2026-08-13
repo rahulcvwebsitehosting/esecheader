@@ -285,6 +285,10 @@
 }
 
 /* ---- Budget Table ---- */
+.docx-budget-block-hidden {
+  visibility: hidden;
+}
+
 .docx-budget-table {
   width: 100%;
   border-collapse: collapse;

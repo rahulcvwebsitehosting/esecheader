@@ -1,6 +1,7 @@
 // Centralized editable content and blank event state for the document generator.
 
 export interface EventFormState {
+  showBudgetDetails: boolean;
   departmentName: string;
   dateOfSubmission: string;
   eventProgramName: string;
@@ -97,6 +98,7 @@ export interface EventFormState {
 export const DASH_PLACEHOLDER = "--------";
 
 export const defaultFormState: EventFormState = {
+  showBudgetDetails: false,
   // Event-specific information intentionally starts blank.
   departmentName: "",
   dateOfSubmission: "",

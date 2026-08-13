@@ -37,6 +37,7 @@ export function MemoPage({ s }: { s: EventFormState }) {
         {displayValue(s.mobileLabel)} <span className="docx-fill">{displayValue(s.resourcePersonMobile)}</span>{" "}
         {displayValue(s.emailLabel)} <span className="docx-fill">{displayValue(s.resourcePersonEmail)}</span>
       </p>
+      <div className={`docx-budget-block ${s.showBudgetDetails ? "" : "docx-budget-block-hidden"}`} aria-hidden={!s.showBudgetDetails}>
       <p className="docx-bold">{displayValue(s.budgetHeading)}</p>
 
       <table className="docx-budget-table">
@@ -91,6 +92,7 @@ export function MemoPage({ s }: { s: EventFormState }) {
           </tr>
         </tbody>
       </table>
+      </div>
 
       <div className="docx-signature-grid">
         <div><b>{displayValue(s.eventCoordinatorLabel)}</b><div className="sig-name">{displayValue(s.eventCoordinatorName)}</div></div>

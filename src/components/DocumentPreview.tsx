@@ -1,7 +1,7 @@
 "use client";
 
 import { EventFormState } from "@/lib/eventForm";
-import { Printer } from "lucide-react";
+import { Download } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { CircularPage } from "./preview/CircularPage";
 import { InvitationPage } from "./preview/InvitationPage";
@@ -11,9 +11,77 @@ interface DocumentPreviewProps {
   state: EventFormState;
 }
 
+type PdfWindow = Window & {
+  html2canvas?: (element: HTMLElement, options: Record<string, unknown>) => Promise<HTMLCanvasElement>;
+  jspdf?: { jsPDF: new (options: Record<string, unknown>) => {
+    addPage: (format: string, orientation: string) => void;
+    addImage: (...args: unknown[]) => void;
+    save: (filename: string) => void;
+  } };
+};
+
+const loadScript = (src: string, globalReady: () => boolean) => new Promise<void>((resolve, reject) => {
+  if (globalReady()) return resolve();
+  const existing = document.querySelector<HTMLScriptElement>(`script[src="${src}"]`);
+  if (existing) {
+    existing.addEventListener("load", () => resolve(), { once: true });
+    existing.addEventListener("error", () => reject(new Error(`Could not load ${src}`)), { once: true });
+    return;
+  }
+  const script = document.createElement("script");
+  script.src = src;
+  script.onload = () => resolve();
+  script.onerror = () => reject(new Error(`Could not load ${src}`));
+  document.head.appendChild(script);
+});
+
 export function DocumentPreview({ state }: DocumentPreviewProps) {
   const previewAreaRef = useRef<HTMLDivElement>(null);
   const [previewScale, setPreviewScale] = useState(1);
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const downloadPdf = async () => {
+    const wrapper = previewAreaRef.current?.querySelector<HTMLElement>(".docx-pages-wrapper");
+    if (!wrapper || isDownloading) return;
+
+    setIsDownloading(true);
+    const previousZoom = wrapper.style.zoom;
+    try {
+      const pdfWindow = window as PdfWindow;
+      await Promise.all([
+        loadScript("/vendor/html2canvas.min.js", () => Boolean(pdfWindow.html2canvas)),
+        loadScript("/vendor/jspdf.umd.min.js", () => Boolean(pdfWindow.jspdf?.jsPDF)),
+      ]);
+      const html2canvas = pdfWindow.html2canvas;
+      const JsPdf = pdfWindow.jspdf?.jsPDF;
+      if (!html2canvas || !JsPdf) throw new Error("PDF libraries did not initialize");
+
+      wrapper.style.zoom = "1";
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+
+      const pages = Array.from(wrapper.querySelectorAll<HTMLElement>(".a4-page"));
+      const pdf = new JsPdf({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+
+      for (let index = 0; index < pages.length; index += 1) {
+        const canvas = await html2canvas(pages[index], {
+          backgroundColor: "#ffffff",
+          scale: 2,
+          useCORS: true,
+          logging: false,
+        });
+        if (index > 0) pdf.addPage("a4", "portrait");
+        pdf.addImage(canvas.toDataURL("image/jpeg", 0.96), "JPEG", 0, 0, 210, 297, undefined, "FAST");
+      }
+
+      pdf.save("ESEC-event-proposal.pdf");
+    } catch (error) {
+      console.error("PDF download failed", error);
+      window.alert("The PDF could not be generated. Please try again.");
+    } finally {
+      wrapper.style.zoom = previousZoom;
+      setIsDownloading(false);
+    }
+  };
 
   useEffect(() => {
     const previewArea = previewAreaRef.current;
@@ -38,12 +106,12 @@ export function DocumentPreview({ state }: DocumentPreviewProps) {
         </div>
         <button
           type="button"
-          onClick={() => window.print()}
+          onClick={downloadPdf}
+          disabled={isDownloading}
           className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
         >
-          <Printer aria-hidden="true" size={15} />
-          <span className="hidden sm:inline">Print / Save as PDF</span>
-          <span className="sm:hidden">Print</span>
+          <Download aria-hidden="true" size={15} />
+          <span>{isDownloading ? "Creating PDF..." : "Download PDF"}</span>
         </button>
       </div>
 

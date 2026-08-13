@@ -15,11 +15,13 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "ESEC Event Proposal Generator",
-  description: "Form-driven generator for the Erode Sengunthar Engineering College Event Proposal document. Fill a clean form, see a live A4 preview, print or export as PDF.",
+  description: "Form-driven generator for the Erode Sengunthar Engineering College Event Proposal document. Fill a clean form, preview the A4 pages, and download the finished PDF.",
   keywords: ["ESEC", "Event Proposal", "Document Generator", "A4 Preview", "Next.js"],
   authors: [{ name: "ESEC IQAC" }],
   icons: {
-    icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
+    icon: [{ url: "/college/logo-small.jpeg", type: "image/jpeg" }],
+    shortcut: "/college/logo-small.jpeg",
+    apple: "/college/logo-small.jpeg",
   },
 };
 

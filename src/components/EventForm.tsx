@@ -6,6 +6,7 @@ import { computeTotal, formatRs } from "@/lib/eventForm";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 
 interface EventFormProps {
   state: EventFormState;
@@ -63,7 +64,7 @@ function SectionCard({
   );
 }
 
-type EditableKey = keyof EventFormState;
+type EditableKey = Exclude<keyof EventFormState, "showBudgetDetails">;
 
 const wordingGroups: Array<{
   title: string;
@@ -251,8 +252,38 @@ export function EventForm({ state, onChange, onReset }: EventFormProps) {
           {/* Budget Details */}
           <SectionCard
             title="4. Budget Details (Rs.)"
-            description="Auto-calculates the Total row in the preview."
+            description="Turn this on only when the proposal needs budget information."
           >
+            <div className="flex items-center justify-between gap-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-3">
+              <div>
+                <Label htmlFor="show-budget" className="text-sm font-semibold text-foreground">Include budget details</Label>
+                <p className="mt-0.5 text-xs text-muted-foreground">When off, the PDF keeps this area blank without changing the page layout.</p>
+              </div>
+              <Switch
+                id="show-budget"
+                checked={state.showBudgetDetails}
+                onCheckedChange={(checked) => onChange({ showBudgetDetails: checked })}
+                aria-label="Include budget details in the PDF"
+              />
+            </div>
+
+            <details className="wording-group rounded-md border border-border bg-background" open>
+              <summary className="cursor-pointer select-none px-3 py-2.5 text-xs font-semibold text-foreground">
+                Edit table title and content
+              </summary>
+              <div className="grid gap-3 border-t border-border p-3 sm:grid-cols-2">
+                {wordingGroups[1].fields.slice(10, 28).map((field) => (
+                  <Field
+                    key={field.key}
+                    label={field.label}
+                    value={state[field.key] as string}
+                    onChange={(value) => onChange({ [field.key]: value })}
+                  />
+                ))}
+              </div>
+            </details>
+
+            <div className={state.showBudgetDetails ? "space-y-3" : "pointer-events-none space-y-3 opacity-45"} aria-disabled={!state.showBudgetDetails}>
             <div className="grid grid-cols-2 gap-3">
               <Field
                 label="Memento Cost (Rs.)"
@@ -327,6 +358,7 @@ export function EventForm({ state, onChange, onReset }: EventFormProps) {
               <span className="font-semibold tabular-nums text-foreground">
                 {formatRs(total)}
               </span>
+            </div>
             </div>
           </SectionCard>
 
